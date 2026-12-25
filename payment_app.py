@@ -51,3 +51,61 @@ def show_schedule():
     for p in scheduled:
         total += p.amount
     lbl_total.config(text="Итого: " + str(total) + " руб.")
+
+def open_dialog(payment):
+    win = tk.Toplevel(root)
+    win.title("Дата и время платежа")
+
+    tk.Label(win, text=payment.get_details(), justify="left").pack(anchor="w", padx=10, pady=5)
+
+    tk.Label(win, text="Дата и время исполнения:").pack()
+    frame = tk.Frame(win)
+    frame.pack(pady=5)
+
+    day = tk.Spinbox(frame, from_=1, to=31, width=3)
+    month = tk.Spinbox(frame, from_=1, to=12, width=3)
+    year = tk.Spinbox(frame, from_=2025, to=2030, width=5)
+    hour = tk.Spinbox(frame, from_=0, to=23, width=3)
+    minute = tk.Spinbox(frame, from_=0, to=59, width=3)
+
+    day.pack(side="left")
+    tk.Label(frame, text=".").pack(side="left")
+    month.pack(side="left")
+    tk.Label(frame, text=".").pack(side="left")
+    year.pack(side="left")
+    tk.Label(frame, text="    ").pack(side="left")
+    hour.pack(side="left")
+    tk.Label(frame, text=":").pack(side="left")
+    minute.pack(side="left")
+
+    now = datetime.now()
+    for sp, val in [(day, now.day), (month, now.month), (year, now.year),
+                    (hour, 10), (minute, 0)]:
+        sp.delete(0, "end")
+        sp.insert(0, str(val))
+
+    def ok():
+        payment.datetime = datetime(int(year.get()), int(month.get()),
+                                    int(day.get()), int(hour.get()), int(minute.get()))
+        scheduled.append(payment)
+        show_schedule()
+        win.destroy()
+
+    tk.Button(win, text="Запланировать", command=ok).pack(pady=5)
+    win.grab_set()
+    win.wait_window()
+
+def on_click(event):
+    sel = list_types.curselection()
+    if not sel:
+        return
+    p = payment_types[sel[0]]
+
+    lbl_details.config(text=p.get_details())
+
+    new_payment = Payment(p.name, p.amount, p.bank, p.account, p.inn)
+    open_dialog(new_payment)
+
+list_types.bind("<Double-1>", on_click)
+
+root.mainloop()
